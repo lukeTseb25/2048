@@ -38,36 +38,6 @@ class GameBoard:
 		else:
 			raise ValueError("Invalid move direction")
 	
-	def check_left_move_possible(self):
-		for i in range(self.size):
-			win_start = 0
-			win_end = 1
-			while win_start < self.size and win_end < self.size:
-				if self.board[i][win_end] == 0:
-					win_end += 1
-				elif self.board[i][win_start] == 0:
-					return True
-				elif self.board[i][win_start] == self.board[i][win_end] and self.board[i][win_start]:
-					return True
-				else:
-					win_start += 1			
-		return False
-	
-	def check_right_move_possible(self):
-		for i in range(self.size):
-			win_start = self.size - 1
-			win_end = self.size - 2
-			while win_start >= 0 and win_end >= 0:
-				if self.board[i][win_end] == 0:
-					win_end -= 1
-				elif self.board[i][win_start] == 0:
-					return True
-				elif self.board[i][win_start] == self.board[i][win_end] and self.board[i][win_start]:
-					return True
-				else:
-					win_start -= 1			
-		return False
-	
 	def check_up_move_possible(self):
 		for j in range(self.size):
 			win_start = 0
@@ -80,7 +50,9 @@ class GameBoard:
 				elif self.board[win_start][j] == self.board[win_end][j] and self.board[win_start][j]:
 					return True
 				else:
-					win_start += 1			
+					win_start += 1
+				if win_start == win_end:
+					win_end += 1
 		return False
 	
 	def check_down_move_possible(self):
@@ -95,29 +67,57 @@ class GameBoard:
 				elif self.board[win_start][j] == self.board[win_end][j] and self.board[win_start][j]:
 					return True
 				else:
-					win_start -= 1			
+					win_start -= 1
+				if win_start == win_end:
+					win_end -= 1
+		return False
+	
+	def check_left_move_possible(self):
+		for i in range(self.size):
+			win_start = 0
+			win_end = 1
+			while win_start < self.size and win_end < self.size:
+				if self.board[i][win_end] == 0:
+					win_end += 1
+				elif self.board[i][win_start] == 0:
+					return True
+				elif self.board[i][win_start] == self.board[i][win_end] and self.board[i][win_start]:
+					return True
+				else:
+					win_start += 1	
+				if win_start == win_end:
+					win_end += 1
+		return False
+	
+	def check_right_move_possible(self):
+		for i in range(self.size):
+			win_start = self.size - 1
+			win_end = self.size - 2
+			while win_start >= 0 and win_end >= 0:
+				if self.board[i][win_end] == 0:
+					win_end -= 1
+				elif self.board[i][win_start] == 0:
+					return True
+				elif self.board[i][win_start] == self.board[i][win_end] and self.board[i][win_start]:
+					return True
+				else:
+					win_start -= 1
+				if win_start == win_end:
+					win_end -= 1
 		return False
 	
 	def move(self, direction: str):
 		if direction == 'up':
-			self.transpose()
-			self.move_left()
-			self.transpose()
+			self.move_up()
 			self.add_random_tile()
 		elif direction == 'down':
-			self.transpose()
-			self.flip_horizontal()
-			self.move_left()
-			self.flip_horizontal()
-			self.transpose()
+			self.move_down()
 			self.add_random_tile()
 		elif direction == 'left':
 			self.move_left()
 			self.add_random_tile()
 		elif direction == 'right':
-			self.flip_horizontal()
-			self.move_left()
-			self.flip_horizontal()
+			self.move_right()
 			self.add_random_tile()
 		else:
 			raise ValueError("Invalid move direction")
@@ -142,7 +142,73 @@ class GameBoard:
 				else:
 					win_start += 1	
 				if win_start == win_end:
-					win_end += 1		
+					win_end += 1
+	
+	def move_right(self):
+		for i in range(self.size):
+			win_start = self.size - 1
+			win_end = self.size - 2
+			while win_start >= 0 and win_end >= 0:
+				if self.board[i][win_end] == 0:
+					win_end -= 1
+				elif self.board[i][win_start] == 0:
+					self.board[i][win_start] = self.board[i][win_end]
+					self.board[i][win_end] = 0
+					win_end -= 1
+				elif self.board[i][win_start] == self.board[i][win_end] and self.board[i][win_start]:
+					self.board[i][win_start] *= 2
+					self.score += self.board[i][win_start]
+					self.board[i][win_end] = 0
+					win_start -= 1
+					win_end -= 1
+				else:
+					win_start -= 1
+				if win_start == win_end:
+					win_end -= 1
+
+	def move_up(self):
+		for j in range(self.size):
+			win_start = 0
+			win_end = 1
+			while win_start < self.size and win_end < self.size:
+				if self.board[win_end][j] == 0:
+					win_end += 1
+				elif self.board[win_start][j] == 0:
+					self.board[win_start][j] = self.board[win_end][j]
+					self.board[win_end][j] = 0
+					win_end += 1
+				elif self.board[win_start][j] == self.board[win_end][j] and self.board[win_start][j]:
+					self.board[win_start][j] *= 2
+					self.score += self.board[win_start][j]
+					self.board[win_end][j] = 0
+					win_start += 1
+					win_end += 1
+				else:
+					win_start += 1	
+				if win_start == win_end:
+					win_end += 1
+
+	def move_down(self):
+		for j in range(self.size):
+			win_start = self.size - 1
+			win_end = self.size - 2
+			while win_start >= 0 and win_end >= 0:
+				if self.board[win_end][j] == 0:
+					win_end -= 1
+				elif self.board[win_start][j] == 0:
+					self.board[win_start][j] = self.board[win_end][j]
+					self.board[win_end][j] = 0
+					win_end -= 1
+				elif self.board[win_start][j] == self.board[win_end][j] and self.board[win_start][j]:
+					self.board[win_start][j] *= 2
+					self.score += self.board[win_start][j]
+					self.board[win_end][j] = 0
+					win_start -= 1
+					win_end -= 1
+				else:
+					win_start -= 1	
+				if win_start == win_end:
+					win_end -= 1
 	
 	def transpose(self):
 		self.board = [list(row) for row in zip(*self.board)]
@@ -181,9 +247,43 @@ class ConsoleUI(GameUI):
 	def display_loss(self):
 		print("Game Over! No valid moves available.")
 
+class TkinterUI(GameUI):
+	def __init__(self, board: GameBoard):
+		super().__init__(board)
+		self.root = tk.Tk()
+		self.root.title("2048 Game")
+		self.cells = [[tk.Label(self.root, text="", width=4, height=2, font=("Helvetica", 24), borderwidth=2, relief="groove") for _ in range(board.size)] for _ in range(board.size)]
+		for i in range(board.size):
+			for j in range(board.size):
+				self.cells[i][j].grid(row=i, column=j)
+		self.root.bind("<Up>", lambda event: self.query_move('up'))
+		self.root.bind("<Down>", lambda event: self.query_move('down'))
+		self.root.bind("<Left>", lambda event: self.query_move('left'))
+		self.root.bind("<Right>", lambda event: self.query_move('right'))
+		self.display_board()
+		self.root.mainloop()
+
+	def display_board(self):
+		for i in range(self.board.size):
+			for j in range(self.board.size):
+				value = self.board.board[i][j]
+				self.cells[i][j].config(text=str(value) if value != 0 else "")
+	
+	def query_move(self, direction):
+		if self.board.check_move_possible(direction):
+			self.board.move(direction)
+			self.display_board()
+			if self.board.check_lost():
+				self.display_loss()
+	
+	def display_loss(self):
+		loss_label = tk.Label(self.root, text="Game Over!", font=("Helvetica", 32), fg="red")
+		loss_label.grid(row=self.board.size//2, column=0, columnspan=self.board.size)
+
 if __name__ == "__main__":
-	board = GameBoard()
-	ui = ConsoleUI(board)
+	board = GameBoard(size=8)
+	ui = TkinterUI(board)
+	# ui = ConsoleUI(board)
 
 	while not board.lost:
 		ui.display_board()
