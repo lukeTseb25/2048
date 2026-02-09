@@ -127,8 +127,6 @@ class GameBoard:
 			win_start = 0
 			win_end = 1
 			while win_start < self.size and win_end < self.size:
-				if win_start == win_end and win_end < self.size - 1:
-					win_end += 1
 				if self.board[i][win_end] == 0:
 					win_end += 1
 				elif self.board[i][win_start] == 0:
@@ -142,7 +140,9 @@ class GameBoard:
 					win_start += 1
 					win_end += 1
 				else:
-					win_start += 1			
+					win_start += 1	
+				if win_start == win_end:
+					win_end += 1		
 	
 	def transpose(self):
 		self.board = [list(row) for row in zip(*self.board)]
