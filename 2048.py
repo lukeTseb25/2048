@@ -281,7 +281,7 @@ class TkinterUI(GameUI):
 		loss_label.grid(row=self.board.size//2, column=0, columnspan=self.board.size)
 
 if __name__ == "__main__":
-	board = GameBoard(size=8)
+	board = GameBoard()
 	ui = TkinterUI(board)
 	# ui = ConsoleUI(board)
 
